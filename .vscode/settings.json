@@ -1,9 +1,9 @@
 {
-  "C_Cpp.default.compilerPath": "C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.38.33130/bin/Hostx64/x64/cl.exe",
+  "C_Cpp.default.compilerPath": "C:/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.50.35717/bin/Hostx64/x64/cl.exe",
   "C_Cpp.default.intelliSenseMode": "windows-msvc-x64",
   "C_Cpp.default.cStandard": "c17",
   "C_Cpp.default.cppStandard": "c++20",
-  "C_Cpp.default.compileCommands": "${workspaceFolder}/.vscode/compileCommands_ArenaAscend.json",
+  "C_Cpp.default.compileCommands": "${workspaceFolder}/Intermediate/compile_commands.json",
   "C_Cpp.intelliSenseEngine": "disabled",
   "C_Cpp.autocomplete": "Disabled",
   "C_Cpp.errorSquiggles": "disabled",
@@ -12,12 +12,12 @@
   "C_Cpp.default.browse.limitSymbolsToIncludedHeaders": true,
   "clangd.enabled": true,
   "clangd.arguments": [
-    "--compile-commands-dir=.vscode",
+    "--compile-commands-dir=Intermediate",
     "--background-index",
     "--completion-style=detailed",
     "--header-insertion=never",
     "--pch-storage=memory",
-    "--query-driver=C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/**/bin/Hostx64/x64/cl.exe"
+    "--query-driver=C:/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/**/bin/Hostx64/x64/cl.exe"
   ],
   "files.associations": {
     "*.generated.h": "cpp",

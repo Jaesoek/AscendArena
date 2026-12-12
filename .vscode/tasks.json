@@ -5,17 +5,33 @@
       "label": "ArenaAscendEditor Win64 Development Build",
       "group": "build",
       "type": "shell",
-      "command": "Engine\\Build\\BatchFiles\\Build.bat",
+      "command": "${workspaceFolder}/../UnrealEngine/Engine/Build/BatchFiles/Build.bat",
       "args": [
         "ArenaAscendEditor",
         "Win64",
         "Development",
-        "C:/Users/answo/UnrealEngine/Projects/ArenaAscend/ArenaAscend.uproject",
+        "${workspaceFolder}/ArenaAscend.uproject",
         "-waitmutex"
       ],
       "options": {
-        "cwd": "C:/Program Files/Epic Games/UE_5.5"
+        "cwd": "${workspaceFolder}/../UnrealEngine"
       },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "ArenaAscendEditor Generate Compile Commands",
+      "type": "shell",
+      "command": "${workspaceFolder}/../UnrealEngine/Engine/Build/BatchFiles/RunUBT.bat",
+      "args": [
+        "-Mode=GenerateClangDatabase",
+        "ArenaAscendEditor",
+        "Win64",
+        "Development",
+        "-Project=${workspaceFolder}/ArenaAscend.uproject",
+        "-Include=${workspaceFolder}/Source/...",
+        "-OutputDir=${workspaceFolder}/Intermediate",
+        "-WaitMutex"
+      ],
       "problemMatcher": "$msCompile"
     }
   ]

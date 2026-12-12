@@ -2,19 +2,19 @@
 	"configurations": [
 		{
 			"name": "ArenaAscendEditor Editor Win64 Development (ArenaAscend)",
-			"compilerPath": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.38.33130\\bin\\Hostx64\\x64\\cl.exe",
+			"compilerPath": "${default}",
 			"cStandard": "c17",
 			"cppStandard": "c++20",
 			"intelliSenseMode": "msvc-x64",
-			"compileCommands": "C:\\Users\\answo\\UnrealEngine\\Projects\\ArenaAscend\\.vscode\\compileCommands_ArenaAscend.json"
+			"compileCommands": "${workspaceFolder}/Intermediate/compile_commands.json"
 		},
 		{
 			"name": "Win32",
-			"compilerPath": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.38.33130\\bin\\Hostx64\\x64\\cl.exe",
+			"compilerPath": "${default}",
 			"cStandard": "c17",
 			"cppStandard": "c++20",
 			"intelliSenseMode": "msvc-x64",
-			"compileCommands": "C:\\Users\\answo\\UnrealEngine\\Projects\\ArenaAscend\\.vscode\\compileCommands_Default.json"
+			"compileCommands": "${workspaceFolder}/Intermediate/compile_commands.json"
 		}
 	]
 }
