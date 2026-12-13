@@ -38,6 +38,7 @@ protected:
 	UFUNCTION(BlueprintImplementableEvent, Category = "Ascend|Scene")
 	void BP_OnScenePopped();
 
+protected:
 	UPROPERTY(BlueprintReadOnly, Category = "Ascend|Scene")
 	TObjectPtr<AAscendHUD> OwningHUD;
 };

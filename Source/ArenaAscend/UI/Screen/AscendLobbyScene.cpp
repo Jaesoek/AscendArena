@@ -33,8 +33,9 @@ void UAscendLobbyScene::OnRemovedFromStack()
 {
 	if (APlayerController* player = GetOwningPlayer())
 	{
-		// The character uses the visible cursor for aiming during play.
-		UWidgetBlueprintLibrary::SetInputMode_GameOnly(player, true);
+		// 커서가 보일 때 뷰포트가 마우스를 다시 잡는 클릭도 게임에 전달합니다.
+		player->SetInputMode(FInputModeGameOnly().SetConsumeCaptureMouseDown(false));
+		player->FlushPressedKeys();
 	}
 
 	Super::OnRemovedFromStack();

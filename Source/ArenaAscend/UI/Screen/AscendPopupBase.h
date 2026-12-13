@@ -38,6 +38,7 @@ protected:
 	UFUNCTION(BlueprintImplementableEvent, Category = "Ascend|Popup")
 	void BP_OnPopupPopped();
 
+protected:
 	UPROPERTY(BlueprintReadOnly, Category = "Ascend|Popup")
 	TObjectPtr<AAscendHUD> OwningHUD;
 

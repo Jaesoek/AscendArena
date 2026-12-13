@@ -1,9 +1,10 @@
 #include "AscendLobbyOptionsPopup.h"
 
-#include "AscendLobbyScene.h"
+#include "AscendSceneBase.h"
 #include "ArenaAscend/UI/HUD/AscendHUD.h"
 
 #include "Algo/Find.h"
+#include "Blueprint/WidgetTree.h"
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
 #include "GameFramework/GameUserSettings.h"
@@ -14,6 +15,9 @@
 void UAscendLobbyOptionsPopup::NativeOnInitialized()
 {
 	Super::NativeOnInitialized();
+
+	// The full-screen UMG Dimmer blocks pointer hits. Keep keyboard and gamepad focus inside too.
+	SetAllNavigationRules(EUINavigationRule::Wrap, NAME_None);
 
 	VSyncButton->OnClicked.AddDynamic(this, &ThisClass::ToggleVSync);
 	FrameLimitButton->OnClicked.AddDynamic(this, &ThisClass::CycleFrameLimit);
@@ -32,19 +36,26 @@ void UAscendLobbyOptionsPopup::OnAddedToStack()
 	}
 	RefreshValues();
 
-	if (auto* lobby = Cast<UAscendLobbyScene>(GetOwningScene()))
+	if (const auto* scene = GetOwningScene(); IsValid(scene) && scene->WidgetTree)
 	{
-		lobby->SetOptionsOpen(true);
+		scene->WidgetTree->ForEachWidget([this](UWidget* widget)
+		{
+			if (widget->HasUserFocus(GetOwningPlayer()))
+			{
+				PreviousFocus = widget;
+			}
+		});
 	}
 	VSyncButton->SetUserFocus(GetOwningPlayer());
 }
 
 void UAscendLobbyOptionsPopup::OnRemovedFromStack()
 {
-	if (auto* lobby = Cast<UAscendLobbyScene>(GetOwningScene()); IsValid(lobby))
+	if (const auto* scene = GetOwningScene(); IsValid(scene) && scene->IsInViewport() && PreviousFocus.IsValid())
 	{
-		lobby->SetOptionsOpen(false);
+		PreviousFocus->SetUserFocus(GetOwningPlayer());
 	}
+	PreviousFocus.Reset();
 
 	Super::OnRemovedFromStack();
 }

@@ -40,17 +40,16 @@ protected:
 	UFUNCTION(BlueprintImplementableEvent, Category = "Ascend|HUD")
 	void BP_OnHUDInitialized();
 
+private:
+	UAscendSceneBase* ChangeSceneInternal(TSubclassOf<UAscendSceneBase> inSceneClass);
+	UAscendPopupBase* PushPopupInternal(TSubclassOf<UAscendPopupBase> inPopupClass);
+
+protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Ascend|HUD")
 	FName HUDId;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Ascend|HUD")
 	FName DefaultSceneId;
-
-	UPROPERTY(Transient, BlueprintReadOnly, Category = "Ascend|HUD")
-	TObjectPtr<UAscendSceneBase> CurrentScene;
-
-	UPROPERTY(Transient, BlueprintReadOnly, Category = "Ascend|HUD")
-	TArray<TObjectPtr<UAscendPopupBase>> PopupStack;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Ascend|HUD")
 	int32 SceneZOrder = 0;
@@ -58,7 +57,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Ascend|HUD")
 	int32 PopupBaseZOrder = 100;
 
-private:
-	UAscendSceneBase* ChangeSceneInternal(TSubclassOf<UAscendSceneBase> inSceneClass);
-	UAscendPopupBase* PushPopupInternal(TSubclassOf<UAscendPopupBase> inPopupClass);
+	UPROPERTY(Transient, BlueprintReadOnly, Category = "Ascend|HUD")
+	TObjectPtr<UAscendSceneBase> CurrentScene;
+
+	UPROPERTY(Transient, BlueprintReadOnly, Category = "Ascend|HUD")
+	TArray<TObjectPtr<UAscendPopupBase>> PopupStack;
 };

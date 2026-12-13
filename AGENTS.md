@@ -15,3 +15,27 @@
 - 지역 변수와 파라미터는 소문자로 시작한다(`lowerCamelCase`). 예를 들어 `phaseDuration`, `sceneId`, `uiSettings`를 사용한다.
 - 멤버 변수와 전역 변수는 대문자로 시작한다(`PascalCase`). 예를 들어 `CurrentPhase`, `HUDId`, `HangulSyllableBase`를 사용한다.
 - 함수 안의 `static` 변수는 지역 변수로, 네임스페이스 범위의 변수와 상수는 전역 변수로 취급한다.
+
+## 헤더 파일 선언 순서
+
+- 클래스와 구조체 내부는 `GENERATED_BODY()` 같은 독립 매크로 → 멤버 함수 → 델리게이트 → 나머지 멤버 변수 순으로 배치한다.
+- `UFUNCTION(...)`과 `UPROPERTY(...)`처럼 선언에 붙는 매크로는 해당 함수나 변수 바로 위에 둔다.
+- 함수, 델리게이트, 나머지 멤버 변수는 각각 별도 접근 지정자 블록에 둔다. 접근 수준이 같아도 구역이 바뀌면 접근 지정자를 다시 쓴다.
+- 각 구역에서 `public` → `protected` → `private` 순서를 지키고, 비어 있는 블록은 생략한다.
+
+### 델리게이트 선언 위치
+
+- 클래스 전용 델리게이트는 `DECLARE_...DELEGATE...` 타입 선언을 델리게이트 구역에서 해당 멤버의 `UPROPERTY(...)` 바로 앞에 둔다.
+- 여러 클래스가 타입을 공유하거나 기존 C++ 타입 이름과 Unreal 리플렉션 경로를 유지해야 할 때는 타입을 클래스 밖에 한 번만 선언한다. 클래스 안의 델리게이트 구역에는 해당 멤버와 그 매크로만 둔다.
+- 예를 들어 `AAscendGameState`에서는 `FAscendPhaseChanged`를 클래스 밖에 선언하고, 마지막 함수와 `CurrentPhase` 사이에 `OnPhaseChanged` 전용 `public:` 블록을 둔다.
+
+### 멤버 변수 선언 순서
+
+델리게이트를 제외한 멤버 변수는 같은 접근 지정자 블록 안에서 다음 순서로 배치한다.
+
+1. `TObjectPtr<T>` 변수
+2. 그 외 `UPROPERTY` 변수
+3. `Transient`가 지정된 `UPROPERTY` 변수
+4. 일반 변수
+
+`Transient`가 지정되면 `TObjectPtr<T>`도 3번에 배치한다. 같은 그룹 안에서는 기존 선언 순서를 유지한다.

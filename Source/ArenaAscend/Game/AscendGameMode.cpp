@@ -1,11 +1,17 @@
 #include "AscendGameMode.h"
 
+#include "ArenaAscend/Enemy/AscendSphereEnemy.h"
 #include "ArenaAscend/Game/AscendGameState.h"
 #include "ArenaAscend/Player/AscendPlayerController.h"
 #include "ArenaAscend/UI/AscendUISettings.h"
 #include "ArenaAscend/UI/HUD/AscendHUDInGame.h"
 #include "ArenaAscend/UI/HUD/AscendHUDLobby.h"
 
+#include "CollisionShape.h"
+#include "Engine/World.h"
+#include "GameFramework/Character.h"
+#include "Kismet/GameplayStatics.h"
+#include "TimerManager.h"
 #include "UObject/ConstructorHelpers.h"
 
 AAscendGameMode::AAscendGameMode()
@@ -84,7 +90,47 @@ void AAscendGameMode::StartArena()
 
 void AAscendGameMode::SpawnMonstersForPhase_Implementation(const int32 phaseNumber)
 {
-	// Intentionally empty. Phase-specific monster spawning will be added here later.
+	if (GetWorldTimerManager().TimerExists(MonsterSpawnTimerHandle))
+	{
+		return;
+	}
+
+	FTimerManagerTimerParameters timerParams;
+	timerParams.bLoop = true;
+	timerParams.bMaxOncePerFrame = true;
+	GetWorldTimerManager().SetTimer(MonsterSpawnTimerHandle, this, &ThisClass::SpawnMonster,
+		FMath::Max(0.1f, MonsterSpawnInterval), timerParams);
+	SpawnMonster();
+}
+
+void AAscendGameMode::SpawnMonster()
+{
+	const ACharacter* character = UGameplayStatics::GetPlayerCharacter(this, 0);
+	if (!IsValid(character))
+	{
+		return;
+	}
+
+	const FVector origin = character->GetActorLocation();
+	constexpr float enemyRadius = 50.0f;
+	constexpr int32 directionCount = 8;
+	const double startAngle = FMath::FRandRange(0.0, 360.0);
+	const FCollisionShape sphere = FCollisionShape::MakeSphere(enemyRadius);
+	const FCollisionObjectQueryParams obstacles(ECC_WorldStatic);
+
+	// 벽 너머에 생성되지 않도록 무작위 방향부터 45도씩 돌며 빈 경로를 찾습니다.
+	for (int32 index = 0; index < directionCount; ++index)
+	{
+		const double angle = startAngle + index * (360.0 / directionCount);
+		const FVector direction = FRotator(0.0, angle, 0.0).Vector();
+		const FVector start = origin + direction * enemyRadius;
+		const FVector spawnLocation = origin + direction * 500.0;
+		if (!GetWorld()->SweepTestByObjectType(start, spawnLocation, FQuat::Identity, obstacles, sphere))
+		{
+			GetWorld()->SpawnActor<AAscendSphereEnemy>(spawnLocation, FRotator::ZeroRotator);
+			return;
+		}
+	}
 }
 
 void AAscendGameMode::StartPhase(const int32 phaseIndex)
@@ -115,5 +161,6 @@ void AAscendGameMode::AdvancePhase()
 	}
 
 	GetWorldTimerManager().ClearTimer(PhaseTimerHandle);
+	GetWorldTimerManager().ClearTimer(MonsterSpawnTimerHandle);
 	OnAllPhasesCompleted();
 }

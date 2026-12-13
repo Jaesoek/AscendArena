@@ -18,6 +18,27 @@ class ARENAASCEND_API AAscendCharacter : public ACharacter
 {
 	GENERATED_BODY()
 
+public:
+	AAscendCharacter();
+
+	/** Returns CameraBoom subobject **/
+	FORCEINLINE class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
+
+	/** Returns FollowCamera subobject **/
+	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
+
+protected:
+	/** Called for movement input */
+	void Move(const FInputActionValue& value);
+
+	/** Called for looking input */
+	void Look(const FInputActionValue& value);
+
+	virtual void BeginPlay() override;
+	virtual void NotifyControllerChanged() override;
+	virtual void SetupPlayerInputComponent(class UInputComponent* playerInputComponent) override;
+
+private:
 	/** Camera boom positioning the camera behind the character */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Camera, meta = (AllowPrivateAccess = "true"))
 	USpringArmComponent* CameraBoom;
@@ -41,25 +62,4 @@ class ARENAASCEND_API AAscendCharacter : public ACharacter
 	/** Look Input Action */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* LookAction;
-
-public:
-	AAscendCharacter();
-
-protected:
-	/** Called for movement input */
-	void Move(const FInputActionValue& value);
-
-	/** Called for looking input */
-	void Look(const FInputActionValue& value);
-
-protected:
-	virtual void BeginPlay() override;
-	virtual void NotifyControllerChanged() override;
-	virtual void SetupPlayerInputComponent(class UInputComponent* playerInputComponent) override;
-
-public:
-	/** Returns CameraBoom subobject **/
-	FORCEINLINE class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
-	/** Returns FollowCamera subobject **/
-	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
 };

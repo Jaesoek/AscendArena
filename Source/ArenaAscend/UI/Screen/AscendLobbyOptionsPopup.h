@@ -21,6 +21,21 @@ protected:
 	virtual FReply NativeOnKeyDown(const FGeometry& geometry, const FKeyEvent& keyEvent) override;
 
 private:
+	void RefreshValues();
+
+	UFUNCTION()
+	void ToggleVSync();
+
+	UFUNCTION()
+	void CycleFrameLimit();
+
+	UFUNCTION()
+	void ApplyOptions();
+
+	UFUNCTION()
+	void ClosePopup();
+
+private:
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> VSyncButton;
 
@@ -39,20 +54,7 @@ private:
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> CancelButton;
 
+	TWeakObjectPtr<UWidget> PreviousFocus;
 	bool PendingVSync = false;
 	float PendingFrameLimit = 0.0f;
-
-	void RefreshValues();
-
-	UFUNCTION()
-	void ToggleVSync();
-
-	UFUNCTION()
-	void CycleFrameLimit();
-
-	UFUNCTION()
-	void ApplyOptions();
-
-	UFUNCTION()
-	void ClosePopup();
 };

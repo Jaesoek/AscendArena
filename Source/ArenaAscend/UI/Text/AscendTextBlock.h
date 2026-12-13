@@ -17,11 +17,12 @@ public:
 	bool IsHangulSubstitutionEnabled() const { return EnableHangulSubstitution; }
 
 protected:
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ascend|Text", BlueprintGetter = IsHangulSubstitutionEnabled, BlueprintSetter = SetHangulSubstitutionEnabled, meta = (DisplayName = "Enable Hangul Substitution"))
-	bool EnableHangulSubstitution = false;
-
 	virtual TAttribute<FText> GetDisplayText() override;
 
 private:
 	FText GetSubstitutedText();
+
+protected:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ascend|Text", BlueprintGetter = IsHangulSubstitutionEnabled, BlueprintSetter = SetHangulSubstitutionEnabled, meta = (DisplayName = "Enable Hangul Substitution"))
+	bool EnableHangulSubstitution = false;
 };

@@ -11,5 +11,5 @@ class ARENAASCEND_API AAscendHUDInGame : public AAscendHUD
 
 public:
 	AAscendHUDInGame();
-
+	virtual void DrawHUD() override;
 };

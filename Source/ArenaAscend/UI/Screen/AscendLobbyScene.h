@@ -19,15 +19,6 @@ protected:
 	virtual void NativeOnInitialized() override;
 
 private:
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UButton> StartButton;
-
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UButton> OptionsButton;
-
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UButton> QuitButton;
-
 	UFUNCTION()
 	void HandleStart();
 
@@ -36,4 +27,14 @@ private:
 
 	UFUNCTION()
 	void HandleQuit();
+
+private:
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> StartButton;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> OptionsButton;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> QuitButton;
 };

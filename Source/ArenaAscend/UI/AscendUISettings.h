@@ -13,6 +13,7 @@ struct FAscendHUDRegistryEntry
 {
 	GENERATED_BODY()
 
+public:
 	UPROPERTY(Config, EditDefaultsOnly, Category = "HUD")
 	TSoftClassPtr<AAscendHUD> HUDClass;
 
