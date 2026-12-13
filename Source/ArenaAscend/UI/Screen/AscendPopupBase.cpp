@@ -1,9 +1,9 @@
 #include "AscendPopupBase.h"
 
-void UAscendPopupBase::InitializePopup(AAscendHUD* InOwningHUD, UAscendSceneBase* InOwningScene)
+void UAscendPopupBase::InitializePopup(AAscendHUD* inOwningHUD, UAscendSceneBase* inOwningScene)
 {
-	OwningHUD = InOwningHUD;
-	OwningScene = InOwningScene;
+	OwningHUD = inOwningHUD;
+	OwningScene = inOwningScene;
 	BP_OnPopupInitialized();
 }
 

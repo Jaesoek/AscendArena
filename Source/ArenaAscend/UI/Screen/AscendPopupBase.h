@@ -14,7 +14,7 @@ class ARENAASCEND_API UAscendPopupBase : public UUserWidget
 
 public:
 	UFUNCTION(BlueprintCallable, Category = "Ascend|Popup")
-	void InitializePopup(AAscendHUD* InOwningHUD, UAscendSceneBase* InOwningScene);
+	void InitializePopup(AAscendHUD* inOwningHUD, UAscendSceneBase* inOwningScene);
 
 	UFUNCTION(BlueprintCallable, Category = "Ascend|Popup")
 	virtual void OnAddedToStack();

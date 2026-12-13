@@ -4,23 +4,24 @@
 #include "ArenaAscend/Player/AscendPlayerController.h"
 #include "ArenaAscend/UI/AscendUISettings.h"
 #include "ArenaAscend/UI/HUD/AscendHUDInGame.h"
+#include "ArenaAscend/UI/HUD/AscendHUDLobby.h"
 
 #include "UObject/ConstructorHelpers.h"
 
 AAscendGameMode::AAscendGameMode()
 {
 	// set default pawn class to our Blueprinted character
-	static ConstructorHelpers::FClassFinder<APawn> PlayerPawnBPClass(TEXT("/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter"));
-	if (PlayerPawnBPClass.Class != nullptr)
+	static ConstructorHelpers::FClassFinder<APawn> playerPawnBPClass(TEXT("/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter"));
+	if (playerPawnBPClass.Class != nullptr)
 	{
-		DefaultPawnClass = PlayerPawnBPClass.Class;
+		DefaultPawnClass = playerPawnBPClass.Class;
 	}
 
 	PlayerControllerClass = AAscendPlayerController::StaticClass();
 
-	if (const UAscendUISettings* UISettings = UAscendUISettings::Get())
+	if (const UAscendUISettings* uiSettings = UAscendUISettings::Get())
 	{
-		HUDClass = UISettings->GetHUDClass(DefaultHUDId);
+		HUDClass = uiSettings->GetHUDClass(DefaultHUDId);
 	}
 
 	if (HUDClass == nullptr)
@@ -31,9 +32,46 @@ AAscendGameMode::AAscendGameMode()
 	GameStateClass = AAscendGameState::StaticClass();
 }
 
-void AAscendGameMode::BeginPlay()
+void AAscendGameMode::InitializeHUDForPlayer_Implementation(APlayerController* newPlayer)
 {
-	Super::BeginPlay();
+	// Network matches keep their server-driven start and gameplay HUD.
+	if (GetNetMode() == NM_Standalone && newPlayer->IsPrimaryPlayer() && !HasActorBegunPlay())
+	{
+		if (const auto lobbyClass = UAscendUISettings::Get()->GetHUDClass(TEXT("HUD.Lobby")))
+		{
+			newPlayer->ClientSetHUD(lobbyClass);
+			return;
+		}
+	}
+
+	Super::InitializeHUDForPlayer_Implementation(newPlayer);
+}
+
+void AAscendGameMode::StartPlay()
+{
+	Super::StartPlay();
+
+	// Wait only if the lobby was actually created during BeginPlay.
+	const APlayerController* player = GetWorld()->GetFirstPlayerController();
+	const auto* lobby = player ? player->GetHUD<AAscendHUDLobby>() : nullptr;
+	if (!lobby || !lobby->GetCurrentScene())
+	{
+		StartArena();
+	}
+}
+
+void AAscendGameMode::StartArena()
+{
+	if (ActivePhaseIndex != INDEX_NONE)
+	{
+		return;
+	}
+
+	APlayerController* player = GetWorld()->GetFirstPlayerController();
+	if (player && player->GetHUD<AAscendHUDLobby>())
+	{
+		player->ClientSetHUD(HUDClass);
+	}
 
 	if (PhaseDurations.IsEmpty())
 	{
@@ -44,35 +82,35 @@ void AAscendGameMode::BeginPlay()
 	StartPhase(0);
 }
 
-void AAscendGameMode::SpawnMonstersForPhase_Implementation(const int32 PhaseNumber)
+void AAscendGameMode::SpawnMonstersForPhase_Implementation(const int32 phaseNumber)
 {
 	// Intentionally empty. Phase-specific monster spawning will be added here later.
 }
 
-void AAscendGameMode::StartPhase(const int32 PhaseIndex)
+void AAscendGameMode::StartPhase(const int32 phaseIndex)
 {
 	check(HasAuthority());
-	check(PhaseDurations.IsValidIndex(PhaseIndex));
+	check(PhaseDurations.IsValidIndex(phaseIndex));
 
-	ActivePhaseIndex = PhaseIndex;
-	const float PhaseDuration = FMath::Max(0.01f, PhaseDurations[ActivePhaseIndex]);
-	const float PhaseEndTime = GetWorld()->GetTimeSeconds() + PhaseDuration;
+	ActivePhaseIndex = phaseIndex;
+	const float phaseDuration = FMath::Max(0.01f, PhaseDurations[ActivePhaseIndex]);
+	const float phaseEndTime = GetWorld()->GetTimeSeconds() + phaseDuration;
 
-	if (AAscendGameState* AscendGameState = GetGameState<AAscendGameState>())
+	if (AAscendGameState* ascendGameState = GetGameState<AAscendGameState>())
 	{
-		AscendGameState->SetPhaseState(ActivePhaseIndex + 1, PhaseEndTime);
+		ascendGameState->SetPhaseState(ActivePhaseIndex + 1, phaseEndTime);
 	}
 
 	SpawnMonstersForPhase(ActivePhaseIndex + 1);
-	GetWorldTimerManager().SetTimer(PhaseTimerHandle, this, &ThisClass::AdvancePhase, PhaseDuration, false);
+	GetWorldTimerManager().SetTimer(PhaseTimerHandle, this, &ThisClass::AdvancePhase, phaseDuration, false);
 }
 
 void AAscendGameMode::AdvancePhase()
 {
-	const int32 NextPhaseIndex = ActivePhaseIndex + 1;
-	if (PhaseDurations.IsValidIndex(NextPhaseIndex))
+	const int32 nextPhaseIndex = ActivePhaseIndex + 1;
+	if (PhaseDurations.IsValidIndex(nextPhaseIndex))
 	{
-		StartPhase(NextPhaseIndex);
+		StartPhase(nextPhaseIndex);
 		return;
 	}
 

@@ -11,7 +11,7 @@ class ARENAASCEND_API AAscendPlayerController : public APlayerController
 
 public:
 	virtual void BeginPlay() override;
-	virtual void PlayerTick(float DeltaTime) override;
+	virtual void PlayerTick(float deltaTime) override;
 
 private:
 	/** Smoothness of the character's horizontal rotation toward the mouse cursor. */
@@ -22,5 +22,5 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Aiming")
 	TEnumAsByte<ECollisionChannel> CursorTraceChannel = ECC_Visibility;
 
-	void UpdateCursorFacing(float DeltaTime);
+	void UpdateCursorFacing(float deltaTime);
 };

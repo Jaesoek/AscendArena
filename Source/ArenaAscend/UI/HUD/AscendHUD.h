@@ -14,13 +14,13 @@ class ARENAASCEND_API AAscendHUD : public AHUD
 
 public:
 	virtual void BeginPlay() override;
-	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	virtual void EndPlay(const EEndPlayReason::Type endPlayReason) override;
 
 	UFUNCTION(BlueprintCallable, Category = "Ascend|HUD")
-	UAscendSceneBase* ChangeSceneById(FName SceneId);
+	UAscendSceneBase* ChangeSceneById(FName sceneId);
 
 	UFUNCTION(BlueprintCallable, Category = "Ascend|HUD")
-	UAscendPopupBase* PushPopupById(FName PopupId);
+	UAscendPopupBase* PushPopupById(FName popupId);
 
 	UFUNCTION(BlueprintCallable, Category = "Ascend|HUD")
 	void PopPopup();
@@ -59,6 +59,6 @@ protected:
 	int32 PopupBaseZOrder = 100;
 
 private:
-	UAscendSceneBase* ChangeSceneInternal(TSubclassOf<UAscendSceneBase> InSceneClass);
-	UAscendPopupBase* PushPopupInternal(TSubclassOf<UAscendPopupBase> InPopupClass);
+	UAscendSceneBase* ChangeSceneInternal(TSubclassOf<UAscendSceneBase> inSceneClass);
+	UAscendPopupBase* PushPopupInternal(TSubclassOf<UAscendPopupBase> inPopupClass);
 };

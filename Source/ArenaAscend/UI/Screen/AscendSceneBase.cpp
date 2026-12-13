@@ -3,9 +3,9 @@
 #include "ArenaAscend/Player/AscendPlayerController.h"
 #include "ArenaAscend/UI/HUD/AscendHUD.h"
 
-void UAscendSceneBase::InitializeScene(AAscendHUD* InOwningHUD)
+void UAscendSceneBase::InitializeScene(AAscendHUD* inOwningHUD)
 {
-	OwningHUD = InOwningHUD;
+	OwningHUD = inOwningHUD;
 	BP_OnSceneInitialized();
 }
 

@@ -13,44 +13,44 @@ void AAscendPlayerController::BeginPlay()
 	}
 }
 
-void AAscendPlayerController::PlayerTick(float DeltaTime)
+void AAscendPlayerController::PlayerTick(float deltaTime)
 {
-	Super::PlayerTick(DeltaTime);
+	Super::PlayerTick(deltaTime);
 
 	if (IsLocalController())
 	{
-		UpdateCursorFacing(DeltaTime);
+		UpdateCursorFacing(deltaTime);
 	}
 }
 
-void AAscendPlayerController::UpdateCursorFacing(float DeltaTime)
+void AAscendPlayerController::UpdateCursorFacing(float deltaTime)
 {
-	FHitResult CursorHit;
-	const ETraceTypeQuery TraceType = UEngineTypes::ConvertToTraceType(CursorTraceChannel);
-	if (!GetHitResultUnderCursorByChannel(TraceType, false, CursorHit))
+	FHitResult cursorHit;
+	const ETraceTypeQuery traceType = UEngineTypes::ConvertToTraceType(CursorTraceChannel);
+	if (!GetHitResultUnderCursorByChannel(traceType, false, cursorHit))
 	{
 		return;
 	}
 
-	APawn* ControlledPawn = GetPawn();
-	if (!IsValid(ControlledPawn))
+	APawn* controlledPawn = GetPawn();
+	if (!IsValid(controlledPawn))
 	{
 		return;
 	}
 
-	FVector DirectionToCursor = CursorHit.ImpactPoint - ControlledPawn->GetActorLocation();
-	DirectionToCursor.Z = 0.0f;
-	if (DirectionToCursor.IsNearlyZero())
+	FVector directionToCursor = cursorHit.ImpactPoint - controlledPawn->GetActorLocation();
+	directionToCursor.Z = 0.0f;
+	if (directionToCursor.IsNearlyZero())
 	{
 		return;
 	}
 
-	const FRotator TargetRotation(0.0f, DirectionToCursor.Rotation().Yaw, 0.0f);
-	const FRotator SmoothedRotation = FMath::RInterpTo(
-		ControlledPawn->GetActorRotation(),
-		TargetRotation,
-		DeltaTime,
+	const FRotator targetRotation(0.0f, directionToCursor.Rotation().Yaw, 0.0f);
+	const FRotator smoothedRotation = FMath::RInterpTo(
+		controlledPawn->GetActorRotation(),
+		targetRotation,
+		deltaTime,
 		CursorRotationInterpSpeed);
 
-	ControlledPawn->SetActorRotation(SmoothedRotation);
+	controlledPawn->SetActorRotation(smoothedRotation);
 }

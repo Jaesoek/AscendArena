@@ -60,10 +60,10 @@ void AAscendCharacter::BeginPlay()
 
 	// Keep the quarter-view camera angle in world space while the character rotates.
 	// Cache the Blueprint-configured angle before making the boom independent of its parent.
-	const FRotator FixedCameraRotation = CameraBoom->GetComponentRotation();
+	const FRotator fixedCameraRotation = CameraBoom->GetComponentRotation();
 	CameraBoom->bUsePawnControlRotation = false;
 	CameraBoom->SetUsingAbsoluteRotation(true);
-	CameraBoom->SetWorldRotation(FixedCameraRotation);
+	CameraBoom->SetWorldRotation(fixedCameraRotation);
 
 	// This also enforces the setting if the child Character Blueprint overrides it.
 	GetCharacterMovement()->bOrientRotationToMovement = false;
@@ -74,26 +74,26 @@ void AAscendCharacter::NotifyControllerChanged()
 	Super::NotifyControllerChanged();
 
 	// Add Input Mapping Context
-	if (APlayerController* PlayerController = Cast<APlayerController>(Controller))
+	if (APlayerController* playerController = Cast<APlayerController>(Controller))
 	{
-		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
+		if (UEnhancedInputLocalPlayerSubsystem* subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(playerController->GetLocalPlayer()))
 		{
-			Subsystem->AddMappingContext(DefaultMappingContext, 0);
+			subsystem->AddMappingContext(DefaultMappingContext, 0);
 		}
 	}
 }
 
-void AAscendCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+void AAscendCharacter::SetupPlayerInputComponent(UInputComponent* playerInputComponent)
 {
 	// Set up action bindings
-	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent))
+	if (UEnhancedInputComponent* enhancedInputComponent = Cast<UEnhancedInputComponent>(playerInputComponent))
 	{
 		// Jumping
-		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Started, this, &ACharacter::Jump);
-		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Completed, this, &ACharacter::StopJumping);
+		enhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Started, this, &ACharacter::Jump);
+		enhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Completed, this, &ACharacter::StopJumping);
 
 		// Moving
-		EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AAscendCharacter::Move);
+		enhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AAscendCharacter::Move);
 
 		// The fixed quarter-view camera does not consume mouse-look input.
 		// AAscendPlayerController rotates the character toward the mouse cursor instead.
@@ -104,31 +104,31 @@ void AAscendCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 	}
 }
 
-void AAscendCharacter::Move(const FInputActionValue& Value)
+void AAscendCharacter::Move(const FInputActionValue& value)
 {
 	// input is a Vector2D
-	FVector2D MovementVector = Value.Get<FVector2D>();
+	FVector2D movementVector = value.Get<FVector2D>();
 
 	if (Controller != nullptr)
 	{
 		// find out which way is forward
-		const FRotator Rotation = Controller->GetControlRotation();
-		const FRotator YawRotation(0, Rotation.Yaw, 0);
+		const FRotator rotation = Controller->GetControlRotation();
+		const FRotator yawRotation(0, rotation.Yaw, 0);
 
 		// get forward vector
-		const FVector ForwardDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
+		const FVector forwardDirection = FRotationMatrix(yawRotation).GetUnitAxis(EAxis::X);
 
 		// get right vector
-		const FVector RightDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
+		const FVector rightDirection = FRotationMatrix(yawRotation).GetUnitAxis(EAxis::Y);
 
 		// add movement
-		AddMovementInput(ForwardDirection, MovementVector.Y);
-		AddMovementInput(RightDirection, MovementVector.X);
+		AddMovementInput(forwardDirection, movementVector.Y);
+		AddMovementInput(rightDirection, movementVector.X);
 	}
 }
 
-void AAscendCharacter::Look(const FInputActionValue& Value)
+void AAscendCharacter::Look(const FInputActionValue& value)
 {
 	// The camera remains fixed for the quarter-view shooting controls.
-	(void)Value;
+	(void)value;
 }

@@ -5,5 +5,5 @@
 class ARENAASCEND_API FAscendHangulSubstitution
 {
 public:
-	static FString SubstituteWithLatin(const FString& Source);
+	static FString SubstituteWithLatin(const FString& source);
 };

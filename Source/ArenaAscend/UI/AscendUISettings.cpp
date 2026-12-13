@@ -10,26 +10,26 @@ UAscendUISettings::UAscendUISettings()
 	SectionName = TEXT("Ascend UI");
 }
 
-TSubclassOf<AAscendHUD> UAscendUISettings::GetHUDClass(FName HUDId) const
+TSubclassOf<AAscendHUD> UAscendUISettings::GetHUDClass(FName hudId) const
 {
-	const FAscendHUDRegistryEntry* Entry = HUDRegistry.Find(HUDId);
-	return (Entry == nullptr || Entry->HUDClass.IsNull()) ? nullptr : Entry->HUDClass.LoadSynchronous();
+	const FAscendHUDRegistryEntry* entry = HUDRegistry.Find(hudId);
+	return (entry == nullptr || entry->HUDClass.IsNull()) ? nullptr : entry->HUDClass.LoadSynchronous();
 }
 
-FName UAscendUISettings::GetDefaultSceneId(FName HUDId) const
+FName UAscendUISettings::GetDefaultSceneId(FName hudId) const
 {
-	const FAscendHUDRegistryEntry* Entry = HUDRegistry.Find(HUDId);
-	return Entry == nullptr ? NAME_None : Entry->DefaultSceneId;
+	const FAscendHUDRegistryEntry* entry = HUDRegistry.Find(hudId);
+	return entry == nullptr ? NAME_None : entry->DefaultSceneId;
 }
 
-TSubclassOf<UAscendSceneBase> UAscendUISettings::GetSceneClass(FName SceneId) const
+TSubclassOf<UAscendSceneBase> UAscendUISettings::GetSceneClass(FName sceneId) const
 {
-	const TSoftClassPtr<UAscendSceneBase>* SceneClass = SceneRegistry.Find(SceneId);
-	return (SceneClass == nullptr || SceneClass->IsNull()) ? nullptr : SceneClass->LoadSynchronous();
+	const TSoftClassPtr<UAscendSceneBase>* sceneClass = SceneRegistry.Find(sceneId);
+	return (sceneClass == nullptr || sceneClass->IsNull()) ? nullptr : sceneClass->LoadSynchronous();
 }
 
-TSubclassOf<UAscendPopupBase> UAscendUISettings::GetPopupClass(FName PopupId) const
+TSubclassOf<UAscendPopupBase> UAscendUISettings::GetPopupClass(FName popupId) const
 {
-	const TSoftClassPtr<UAscendPopupBase>* PopupClass = PopupRegistry.Find(PopupId);
-	return (PopupClass == nullptr || PopupClass->IsNull()) ? nullptr : PopupClass->LoadSynchronous();
+	const TSoftClassPtr<UAscendPopupBase>* popupClass = PopupRegistry.Find(popupId);
+	return (popupClass == nullptr || popupClass->IsNull()) ? nullptr : popupClass->LoadSynchronous();
 }

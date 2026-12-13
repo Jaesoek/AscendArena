@@ -4,7 +4,7 @@
 #include "GameFramework/GameStateBase.h"
 #include "AscendGameState.generated.h"
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FAscendPhaseChanged, int32, PreviousPhase, int32, NewPhase);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FAscendPhaseChanged, int32, previousPhase, int32, newPhase);
 
 UCLASS()
 class ARENAASCEND_API AAscendGameState : public AGameStateBase
@@ -26,9 +26,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Ascend|Phase")
 	float GetPhaseRemainingSeconds() const;
 
-	void SetPhaseState(int32 NewPhase, float NewPhaseEndServerTime);
+	void SetPhaseState(int32 newPhase, float newPhaseEndServerTime);
 
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& outLifetimeProps) const override;
 
 protected:
 	UFUNCTION()
@@ -37,5 +37,5 @@ protected:
 private:
 	int32 LastNotifiedPhase = 0;
 
-	void NotifyPhaseChanged(int32 PreviousPhase);
+	void NotifyPhaseChanged(int32 previousPhase);
 };

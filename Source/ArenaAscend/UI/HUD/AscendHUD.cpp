@@ -14,7 +14,7 @@ void AAscendHUD::BeginPlay()
 	InitializeHUD();
 }
 
-void AAscendHUD::EndPlay(const EEndPlayReason::Type EndPlayReason)
+void AAscendHUD::EndPlay(const EEndPlayReason::Type endPlayReason)
 {
 	ClearPopups();
 
@@ -25,12 +25,12 @@ void AAscendHUD::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		CurrentScene = nullptr;
 	}
 
-	Super::EndPlay(EndPlayReason);
+	Super::EndPlay(endPlayReason);
 }
 
-UAscendSceneBase* AAscendHUD::ChangeSceneInternal(TSubclassOf<UAscendSceneBase> InSceneClass)
+UAscendSceneBase* AAscendHUD::ChangeSceneInternal(TSubclassOf<UAscendSceneBase> inSceneClass)
 {
-	if (!IsValid(PlayerOwner) || !IsValid(InSceneClass))
+	if (!IsValid(PlayerOwner) || !IsValid(inSceneClass))
 	{
 		return nullptr;
 	}
@@ -42,7 +42,7 @@ UAscendSceneBase* AAscendHUD::ChangeSceneInternal(TSubclassOf<UAscendSceneBase> 
 		CurrentScene = nullptr;
 	}
 
-	CurrentScene = CreateWidget<UAscendSceneBase>(PlayerOwner, InSceneClass);
+	CurrentScene = CreateWidget<UAscendSceneBase>(PlayerOwner, inSceneClass);
 	if (!IsValid(CurrentScene))
 	{
 		return nullptr;
@@ -56,47 +56,47 @@ UAscendSceneBase* AAscendHUD::ChangeSceneInternal(TSubclassOf<UAscendSceneBase> 
 	return CurrentScene;
 }
 
-UAscendSceneBase* AAscendHUD::ChangeSceneById(FName SceneId)
+UAscendSceneBase* AAscendHUD::ChangeSceneById(FName sceneId)
 {
-	if (SceneId.IsNone())
+	if (sceneId.IsNone())
 	{
 		return nullptr;
 	}
 
-	const UAscendUISettings* UISettings = UAscendUISettings::Get();
-	return UISettings == nullptr ? nullptr : ChangeSceneInternal(UISettings->GetSceneClass(SceneId));
+	const UAscendUISettings* uiSettings = UAscendUISettings::Get();
+	return uiSettings == nullptr ? nullptr : ChangeSceneInternal(uiSettings->GetSceneClass(sceneId));
 }
 
-UAscendPopupBase* AAscendHUD::PushPopupInternal(TSubclassOf<UAscendPopupBase> InPopupClass)
+UAscendPopupBase* AAscendHUD::PushPopupInternal(TSubclassOf<UAscendPopupBase> inPopupClass)
 {
-	if (!IsValid(PlayerOwner) || !IsValid(InPopupClass))
+	if (!IsValid(PlayerOwner) || !IsValid(inPopupClass))
 	{
 		return nullptr;
 	}
 
-	UAscendPopupBase* NewPopup = CreateWidget<UAscendPopupBase>(PlayerOwner, InPopupClass);
-	if (!IsValid(NewPopup))
+	UAscendPopupBase* newPopup = CreateWidget<UAscendPopupBase>(PlayerOwner, inPopupClass);
+	if (!IsValid(newPopup))
 	{
 		return nullptr;
 	}
 
-	NewPopup->InitializePopup(this, CurrentScene);
-	NewPopup->AddToViewport(PopupBaseZOrder + PopupStack.Num());
-	NewPopup->OnAddedToStack();
-	PopupStack.Add(NewPopup);
+	newPopup->InitializePopup(this, CurrentScene);
+	newPopup->AddToViewport(PopupBaseZOrder + PopupStack.Num());
+	newPopup->OnAddedToStack();
+	PopupStack.Add(newPopup);
 
-	return NewPopup;
+	return newPopup;
 }
 
-UAscendPopupBase* AAscendHUD::PushPopupById(FName PopupId)
+UAscendPopupBase* AAscendHUD::PushPopupById(FName popupId)
 {
-	if (PopupId.IsNone())
+	if (popupId.IsNone())
 	{
 		return nullptr;
 	}
 
-	const UAscendUISettings* UISettings = UAscendUISettings::Get();
-	return UISettings == nullptr ? nullptr : PushPopupInternal(UISettings->GetPopupClass(PopupId));
+	const UAscendUISettings* uiSettings = UAscendUISettings::Get();
+	return uiSettings == nullptr ? nullptr : PushPopupInternal(uiSettings->GetPopupClass(popupId));
 }
 
 void AAscendHUD::PopPopup()
@@ -106,14 +106,14 @@ void AAscendHUD::PopPopup()
 		return;
 	}
 
-	UAscendPopupBase* Popup = PopupStack.Pop();
-	if (!IsValid(Popup))
+	UAscendPopupBase* popup = PopupStack.Pop();
+	if (!IsValid(popup))
 	{
 		return;
 	}
 
-	Popup->OnRemovedFromStack();
-	Popup->RemoveFromParent();
+	popup->OnRemovedFromStack();
+	popup->RemoveFromParent();
 }
 
 void AAscendHUD::ClearPopups()
@@ -128,9 +128,9 @@ void AAscendHUD::InitializeHUD()
 {
 	if (DefaultSceneId.IsNone())
 	{
-		if (const UAscendUISettings* UISettings = UAscendUISettings::Get())
+		if (const UAscendUISettings* uiSettings = UAscendUISettings::Get())
 		{
-			DefaultSceneId = UISettings->GetDefaultSceneId(HUDId);
+			DefaultSceneId = uiSettings->GetDefaultSceneId(HUDId);
 		}
 	}
 

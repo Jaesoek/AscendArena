@@ -30,9 +30,9 @@ namespace
 		TEXT("d"), TEXT("w"), TEXT("c"), TEXT("z"), TEXT("x"), TEXT("v"), TEXT("g")
 	};
 
-	const TCHAR* GetCompatibilityJamoMapping(TCHAR Character)
+	const TCHAR* GetCompatibilityJamoMapping(TCHAR character)
 	{
-		switch (Character)
+		switch (character)
 		{
 		case 0x3131: return TEXT("r");
 		case 0x3132: return TEXT("R");
@@ -90,34 +90,34 @@ namespace
 	}
 }
 
-FString FAscendHangulSubstitution::SubstituteWithLatin(const FString& Source)
+FString FAscendHangulSubstitution::SubstituteWithLatin(const FString& source)
 {
-	FString Result;
-	Result.Reserve(Source.Len() * 3);
+	FString result;
+	result.Reserve(source.Len() * 3);
 
-	for (const TCHAR Character : Source)
+	for (const TCHAR character : source)
 	{
-		if (Character >= HangulSyllableBase && Character <= HangulSyllableLast)
+		if (character >= HangulSyllableBase && character <= HangulSyllableLast)
 		{
-			const int32 SyllableIndex = Character - HangulSyllableBase;
-			const int32 InitialIndex = SyllableIndex / SyllablesPerInitial;
-			const int32 MedialIndex = (SyllableIndex % SyllablesPerInitial) / FinalCount;
-			const int32 FinalIndex = SyllableIndex % FinalCount;
+			const int32 syllableIndex = character - HangulSyllableBase;
+			const int32 initialIndex = syllableIndex / SyllablesPerInitial;
+			const int32 medialIndex = (syllableIndex % SyllablesPerInitial) / FinalCount;
+			const int32 finalIndex = syllableIndex % FinalCount;
 
-			Result.Append(InitialMappings[InitialIndex]);
-			Result.Append(MedialMappings[MedialIndex]);
-			Result.Append(FinalMappings[FinalIndex]);
+			result.Append(InitialMappings[initialIndex]);
+			result.Append(MedialMappings[medialIndex]);
+			result.Append(FinalMappings[finalIndex]);
 			continue;
 		}
 
-		if (const TCHAR* JamoMapping = GetCompatibilityJamoMapping(Character))
+		if (const TCHAR* jamoMapping = GetCompatibilityJamoMapping(character))
 		{
-			Result.Append(JamoMapping);
+			result.Append(jamoMapping);
 			continue;
 		}
 
-		Result.AppendChar(Character);
+		result.AppendChar(character);
 	}
 
-	return Result;
+	return result;
 }

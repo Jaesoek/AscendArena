@@ -9,7 +9,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	"ArenaAscend.UI.Text.HangulSubstitution",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 
-bool FAscendHangulSubstitutionTest::RunTest(const FString& Parameters)
+bool FAscendHangulSubstitutionTest::RunTest(const FString& parameters)
 {
 	TestEqual(
 		TEXT("Precomposed Hangul syllables are substituted"),

@@ -4,7 +4,7 @@ using UnrealBuildTool;
 
 public class ArenaAscend : ModuleRules
 {
-	public ArenaAscend(ReadOnlyTargetRules Target) : base(Target)
+	public ArenaAscend(ReadOnlyTargetRules target) : base(target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 
@@ -24,5 +24,7 @@ public class ArenaAscend : ModuleRules
 				"DeveloperSettings"
 			}
 		);
+
+		PrivateDependencyModuleNames.Add("SlateCore");
 	}
 }

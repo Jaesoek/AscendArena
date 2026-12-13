@@ -4,18 +4,18 @@
 
 void UAscendTextBlock::SetHangulSubstitutionEnabled(bool bEnabled)
 {
-	if (bEnableHangulSubstitution == bEnabled)
+	if (EnableHangulSubstitution == bEnabled)
 	{
 		return;
 	}
 
-	bEnableHangulSubstitution = bEnabled;
+	EnableHangulSubstitution = bEnabled;
 	SynchronizeProperties();
 }
 
 TAttribute<FText> UAscendTextBlock::GetDisplayText()
 {
-	if (!bEnableHangulSubstitution)
+	if (!EnableHangulSubstitution)
 	{
 		return Super::GetDisplayText();
 	}
@@ -26,6 +26,6 @@ TAttribute<FText> UAscendTextBlock::GetDisplayText()
 
 FText UAscendTextBlock::GetSubstitutedText()
 {
-	const FText SourceText = Super::GetDisplayText().Get();
-	return FText::FromString(FAscendHangulSubstitution::SubstituteWithLatin(SourceText.ToString()));
+	const FText sourceText = Super::GetDisplayText().Get();
+	return FText::FromString(FAscendHangulSubstitution::SubstituteWithLatin(sourceText.ToString()));
 }

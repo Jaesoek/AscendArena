@@ -14,7 +14,7 @@ class ARENAASCEND_API UAscendSceneBase : public UUserWidget
 
 public:
 	UFUNCTION(BlueprintCallable, Category = "Ascend|Scene")
-	void InitializeScene(AAscendHUD* InOwningHUD);
+	void InitializeScene(AAscendHUD* inOwningHUD);
 
 	UFUNCTION(BlueprintCallable, Category = "Ascend|Scene")
 	virtual void OnAddedToStack();

@@ -30,10 +30,10 @@ public:
 
 	static const UAscendUISettings* Get() { return GetDefault<UAscendUISettings>(); }
 
-	TSubclassOf<AAscendHUD> GetHUDClass(FName HUDId) const;
-	FName GetDefaultSceneId(FName HUDId) const;
-	TSubclassOf<UAscendSceneBase> GetSceneClass(FName SceneId) const;
-	TSubclassOf<UAscendPopupBase> GetPopupClass(FName PopupId) const;
+	TSubclassOf<AAscendHUD> GetHUDClass(FName hudId) const;
+	FName GetDefaultSceneId(FName hudId) const;
+	TSubclassOf<UAscendSceneBase> GetSceneClass(FName sceneId) const;
+	TSubclassOf<UAscendPopupBase> GetPopupClass(FName popupId) const;
 
 protected:
 	UPROPERTY(Config, EditDefaultsOnly, Category = "HUD")
