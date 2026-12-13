@@ -3,8 +3,10 @@
 #include "ArenaAscend/Enemy/AscendSphereEnemy.h"
 #include "ArenaAscend/Game/AscendGameState.h"
 #include "ArenaAscend/Player/AscendProjectile.h"
+#include "ArenaAscend/UI/HUD/AscendHUDInGame.h"
 
 #include "Engine/World.h"
+#include "GameFramework/Character.h"
 #include "GameFramework/Pawn.h"
 #include "InputCoreTypes.h"
 
@@ -14,7 +16,7 @@ void AAscendPlayerController::BeginPlay()
 
 	if (IsLocalController())
 	{
-		bShowMouseCursor = true;
+		SetShowMouseCursor(!UsesTouchControls());
 	}
 }
 
@@ -22,18 +24,67 @@ void AAscendPlayerController::PlayerTick(float deltaTime)
 {
 	Super::PlayerTick(deltaTime);
 
-	if (IsLocalController())
+	FVector2D cursorPosition;
+	if (IsLocalController() && !UsesTouchControls() && GetMousePosition(cursorPosition.X, cursorPosition.Y))
 	{
-		UpdateCursorAim(deltaTime);
+		UpdateAim(cursorPosition, deltaTime, WasInputKeyJustPressed(EKeys::LeftMouseButton));
 	}
 }
 
-void AAscendPlayerController::UpdateCursorAim(float deltaTime)
+bool AAscendPlayerController::InputTouch(FTouchId touchId, ETouchType::Type type, const FVector2D& touchLocation, float force, uint64 timestamp)
+{
+	const auto* hud = GetHUD<AAscendHUDInGame>();
+	if (!UsesTouchControls() || !IsValid(hud))
+	{
+		return Super::InputTouch(touchId, type, touchLocation, force, timestamp);
+	}
+
+	// 이동 스틱은 Slate가 먼저 처리합니다. 남은 터치는 IMC_Default의 Touch1 점프로 전달하지 않습니다.
+	if (type == ETouchType::Began)
+	{
+		if (hud->IsJumpButtonAt(touchLocation))
+		{
+			if (!JumpTouch.IsSet() && IsValid(GetCharacter()))
+			{
+				JumpTouch = touchId;
+				GetCharacter()->Jump();
+			}
+		}
+		else
+		{
+			UpdateAim(touchLocation, 0.0f, true);
+		}
+	}
+	else if (type == ETouchType::Ended && JumpTouch.IsSet() && JumpTouch.GetValue() == touchId)
+	{
+		ReleaseTouchJump(false);
+	}
+	return true;
+}
+
+void AAscendPlayerController::FlushPressedKeys()
+{
+	ReleaseTouchJump(true);
+	Super::FlushPressedKeys();
+}
+
+void AAscendPlayerController::ReleaseTouchJump(bool cancel)
+{
+	ACharacter* character = GetCharacter();
+	// 기본 점프는 이동 업데이트가 입력을 소비합니다. 같은 프레임의 짧은 탭도 유지합니다.
+	if (JumpTouch.IsSet() && IsValid(character) && (cancel || character->GetJumpMaxHoldTime() > 0.0f))
+	{
+		character->StopJumping();
+	}
+	JumpTouch.Reset();
+}
+
+void AAscendPlayerController::UpdateAim(const FVector2D& screenPosition, float deltaTime, bool fire)
 {
 	APawn* controlledPawn = GetPawn();
 	FVector rayOrigin;
 	FVector rayDirection;
-	if (!IsValid(controlledPawn) || !DeprojectMousePositionToWorld(rayOrigin, rayDirection))
+	if (!IsValid(controlledPawn) || !DeprojectScreenPositionToWorld(screenPosition.X, screenPosition.Y, rayOrigin, rayDirection))
 	{
 		return;
 	}
@@ -63,15 +114,11 @@ void AAscendPlayerController::UpdateCursorAim(float deltaTime)
 	}
 
 	const FRotator targetRotation(0.0f, directionToCursor.Rotation().Yaw, 0.0f);
-	const FRotator smoothedRotation = FMath::RInterpTo(
-		controlledPawn->GetActorRotation(),
-		targetRotation,
-		deltaTime,
-		CursorRotationInterpSpeed);
+	// 한 번의 탭만으로도 발사 방향까지 회전해야 합니다.
+	controlledPawn->SetActorRotation(UsesTouchControls() ? targetRotation :
+		FMath::RInterpTo(controlledPawn->GetActorRotation(), targetRotation, deltaTime, CursorRotationInterpSpeed));
 
-	controlledPawn->SetActorRotation(smoothedRotation);
-
-	if (WasInputKeyJustPressed(EKeys::LeftMouseButton))
+	if (fire)
 	{
 		ServerFire(directionToCursor);
 	}

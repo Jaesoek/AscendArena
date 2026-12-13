@@ -1,6 +1,7 @@
 #include "AscendLobbyScene.h"
 
 #include "ArenaAscend/Game/AscendGameMode.h"
+#include "ArenaAscend/Player/AscendPlayerController.h"
 #include "ArenaAscend/UI/HUD/AscendHUD.h"
 
 #include "Blueprint/WidgetBlueprintLibrary.h"
@@ -22,9 +23,10 @@ void UAscendLobbyScene::OnAddedToStack()
 {
 	Super::OnAddedToStack();
 
-	if (APlayerController* player = GetOwningPlayer())
+	if (AAscendPlayerController* player = GetAscendPlayerController())
 	{
-		player->SetShowMouseCursor(true);
+		player->SetVirtualJoystickVisibility(false);
+		player->SetShowMouseCursor(!player->UsesTouchControls());
 		UWidgetBlueprintLibrary::SetInputMode_UIOnlyEx(player, StartButton, EMouseLockMode::DoNotLock, true);
 	}
 }
@@ -36,6 +38,7 @@ void UAscendLobbyScene::OnRemovedFromStack()
 		// 커서가 보일 때 뷰포트가 마우스를 다시 잡는 클릭도 게임에 전달합니다.
 		player->SetInputMode(FInputModeGameOnly().SetConsumeCaptureMouseDown(false));
 		player->FlushPressedKeys();
+		player->SetVirtualJoystickVisibility(true);
 	}
 
 	Super::OnRemovedFromStack();

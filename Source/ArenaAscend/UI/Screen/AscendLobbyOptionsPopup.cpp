@@ -62,7 +62,8 @@ void UAscendLobbyOptionsPopup::OnRemovedFromStack()
 
 FReply UAscendLobbyOptionsPopup::NativeOnKeyDown(const FGeometry& geometry, const FKeyEvent& keyEvent)
 {
-	if (keyEvent.GetKey() == EKeys::Escape || keyEvent.GetKey() == EKeys::Gamepad_FaceButton_Right)
+	const FKey key = keyEvent.GetKey();
+	if (key == EKeys::Escape || key == EKeys::Gamepad_FaceButton_Right || key == EKeys::Android_Back)
 	{
 		ClosePopup();
 		return FReply::Handled();
